@@ -1519,7 +1519,7 @@ $$
   function triangleSVG(labels) {
     const chars = [...String(labels || 'ABC').replace(/[,\s]/g, '')];
     const [a='A', b='B', c='C'] = chars;
-    return `<div class="diagram"><svg width="55mm" height="38mm" viewBox="0 0 220 150" role="img" aria-label="三角形${escapeHTML(a+b+c)}"><polygon points="112,18 25,130 200,130" fill="none" stroke="#111827" stroke-width="2"/><path d="M38 130 A15 15 0 0 1 32 113" fill="none" stroke="#475569"/><circle cx="112" cy="18" r="2.5"/><circle cx="25" cy="130" r="2.5"/><circle cx="200" cy="130" r="2.5"/><text x="108" y="11" font-size="15">${escapeHTML(a)}</text><text x="8" y="145" font-size="15">${escapeHTML(b)}</text><text x="203" y="145" font-size="15">${escapeHTML(c)}</text></svg></div>`;
+    return `<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="55mm" height="38mm" viewBox="0 0 220 150" role="img" aria-label="三角形${escapeHTML(a+b+c)}"><polygon points="112,18 25,130 200,130" fill="none" stroke="#111827" stroke-width="2"/><path d="M38 130 A15 15 0 0 1 32 113" fill="none" stroke="#475569"/><circle cx="112" cy="18" r="2.5"/><circle cx="25" cy="130" r="2.5"/><circle cx="200" cy="130" r="2.5"/><text x="108" y="11" font-size="15">${escapeHTML(a)}</text><text x="8" y="145" font-size="15">${escapeHTML(b)}</text><text x="203" y="145" font-size="15">${escapeHTML(c)}</text></svg></div>`;
   }
   const PLOT_COLORS = ['#1769aa','#c53f3f','#18864b','#8b5bb4','#d97706','#0f766e'];
   function compileExpression(rawInput) {
@@ -1551,13 +1551,13 @@ $$
     const curve = kind === 'parabola' ? '<path d="M40 115 Q110 -5 180 115" fill="none" stroke="#17345f" stroke-width="2.4"/>' : kind === 'line' ? '<line x1="38" y1="122" x2="178" y2="28" stroke="#17345f" stroke-width="2.4"/>' : '';
     let grid = '';
     for (let n=20; n<220; n+=20) grid += `<line x1="${n}" y1="10" x2="${n}" y2="150"/><line x1="10" y1="${n}" x2="210" y2="${n}"/>`;
-    return `<div class="diagram"><svg width="62mm" height="45mm" viewBox="0 0 220 160" role="img" aria-label="座標平面"><g stroke="#d5dbe3" stroke-width=".7">${grid}</g><g stroke="#111827" stroke-width="1.5"><line x1="10" y1="80" x2="210" y2="80"/><line x1="110" y1="150" x2="110" y2="10"/><path d="M210 80l-8-4v8z" fill="#111827"/><path d="M110 10l-4 8h8z" fill="#111827"/></g>${curve}<text x="201" y="73" font-size="12">x</text><text x="118" y="18" font-size="12">y</text><text x="99" y="94" font-size="11">O</text></svg></div>`;
+    return `<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="62mm" height="45mm" viewBox="0 0 220 160" role="img" aria-label="座標平面"><g stroke="#d5dbe3" stroke-width=".7">${grid}</g><g stroke="#111827" stroke-width="1.5"><line x1="10" y1="80" x2="210" y2="80"/><line x1="110" y1="150" x2="110" y2="10"/><path d="M210 80l-8-4v8z" fill="#111827"/><path d="M110 10l-4 8h8z" fill="#111827"/></g>${curve}<text x="201" y="73" font-size="12">x</text><text x="118" y="18" font-size="12">y</text><text x="99" y="94" font-size="11">O</text></svg></div>`;
   }
   function numberLineSVG(min, max) {
     let a = Number(min), b = Number(max); if (!Number.isFinite(a) || !Number.isFinite(b) || a >= b || b-a > 20) { a=-3; b=3; }
     const count = b-a, parts = [];
     for (let n=a; n<=b; n++) { const x = 20 + ((n-a)/count)*200; parts.push(`<line x1="${x}" y1="36" x2="${x}" y2="50"/><text x="${x}" y="66" text-anchor="middle" font-size="11">${n}</text>`); }
-    return `<div class="diagram"><svg width="70mm" height="23mm" viewBox="0 0 240 78" role="img" aria-label="数直線"><line x1="10" y1="43" x2="230" y2="43" stroke="#111827" stroke-width="1.6"/><path d="M230 43l-8-4v8z" fill="#111827"/><g stroke="#111827">${parts.join('')}</g></svg></div>`;
+    return `<div class="diagram"><svg xmlns="http://www.w3.org/2000/svg" width="70mm" height="23mm" viewBox="0 0 240 78" role="img" aria-label="数直線"><line x1="10" y1="43" x2="230" y2="43" stroke="#111827" stroke-width="1.6"/><path d="M230 43l-8-4v8z" fill="#111827"/><g stroke="#111827">${parts.join('')}</g></svg></div>`;
   }
 
   function parseTable(lines, start) {
@@ -2110,8 +2110,8 @@ $$
       else if(n.kind==='paragraph')children.push(new d.Paragraph({children:wordInlineChildren(n.text,includeAnswer),spacing:{after:80}}));
       else if(n.kind==='math-object-node'){
         const o=n.object;
+        let svg='',w=360,h=260,alt='数学図形';
         try{
-          let svg='',w=360,h=260,alt='数学図形';
           if(o.type==='figure'){svg=extractStandaloneSvg(figureSVG(o.figureType||'rectangle',o.labels,o.a,o.b,'760px',true,false));w=360;h=303;alt=FIGURE_NAMES[o.figureType||'rectangle']||'教科書図形';}
           else if(o.type==='triangle'){svg=extractStandaloneSvg(triangleSVG(o.labels));w=260;h=177;}
           else if(o.type==='graph'){svg=extractStandaloneSvg(graphSVG(o.variant));w=300;h=220;}
