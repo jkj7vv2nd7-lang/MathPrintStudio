@@ -1,10 +1,24 @@
-# MathPrint Studio 1.3.2
+# MathPrint Studio 1.3.3
 
 ## 実利用・改善フェーズ公開ベース
 
 MathPrint Studio は、教師が数学教材を「探す・作る・使う・気づく・育てる」ためのブラウザ型教材開発環境です。
 
 1.3.1 は、第5世代の機能を大きく増やす版ではなく、**実際の先生の利用を前提に、使い始めやすさ・不具合報告・自己診断・改善記録を強化した公開ベース**です。
+
+## デスクトップ版 v1.3.3（Windows／Mac／Linux対応）
+
+ブラウザ版に加えて、Windows・Mac（Appleシリコン／Intel）・Linuxに対応したデスクトップ版 v1.3.3 を公開しています。インストール後はオフラインでも使えます。
+
+ダウンロード：https://github.com/jkj7vv2nd7-lang/MathPrintStudio/releases/tag/v1.3.3
+
+- Windows：インストーラー版と、インストール不要のポータブル版
+- Mac：Appleシリコン用とIntel用
+- Linux：AppImageと.deb
+
+コード署名をしていないため、初回起動時に警告が出ます。対処方法はリリースページに書いてあります。ブラウザ版のデータは、バックアップJSONを書き出してデスクトップ版で読み込むことで引き継げます。
+
+ブラウザ版：https://jkj7vv2nd7-lang.github.io/MathPrintStudio/
 
 ## 主な機能
 
