@@ -473,6 +473,7 @@
 </style>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon.png">
+<style>@media print{body:has(>.app-shell)>*:not(.app-shell){display:none!important}body:has(>.app-shell){margin:0!important;padding:0!important}}</style>
 </head>
 <body>
 <div class="app-shell">
@@ -1541,10 +1542,11 @@ $$
     const sx=x=>pad.l+(x-xmin)/(xmax-xmin)*pw, sy=y=>pad.t+(ymax-y)/(ymax-ymin)*ph;
     let grid='',labels=''; const xs=niceStep(xmax-xmin),ys=niceStep(ymax-ymin);
     if(showGrid){ for(let x=Math.ceil(xmin/xs)*xs;x<=xmax+xs*.01;x+=xs){const X=sx(x);grid+=`<line x1="${X}" y1="${pad.t}" x2="${X}" y2="${H-pad.b}"/>`;labels+=`<text x="${X}" y="${H-pad.b+18}" text-anchor="middle">${Number(x.toPrecision(6))}</text>`} for(let y=Math.ceil(ymin/ys)*ys;y<=ymax+ys*.01;y+=ys){const Y=sy(y);grid+=`<line x1="${pad.l}" y1="${Y}" x2="${W-pad.r}" y2="${Y}"/>`;if(Math.abs(y)>ys*.01)labels+=`<text x="${pad.l-7}" y="${Y+4}" text-anchor="end">${Number(y.toPrecision(6))}</text>`} }
+    const clipId='plot-clip-'+Math.random().toString(36).slice(2,10);
     let paths='',legend=''; const expressions=String(exprText).split(';').map(x=>x.trim()).filter(Boolean);
     expressions.forEach((expr,idx)=>{const color=PLOT_COLORS[idx%PLOT_COLORS.length];try{const f=compileExpression(expr);let d='',pen=false,prevY=null;for(let i=0;i<=1200;i++){const x=xmin+(xmax-xmin)*i/1200,y=f(x),X=sx(x),Y=sy(y);const bad=!Number.isFinite(y)||Y<-H*2||Y>H*3||(prevY!==null&&Math.abs(Y-prevY)>H*.82);if(bad){pen=false;prevY=null;continue}d+=`${pen?'L':'M'}${X.toFixed(2)},${Y.toFixed(2)} `;pen=true;prevY=Y}paths+=`<path d="${d}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round"/>`;legend+=`<span style="color:${color}">■</span> y=${escapeHTML(expr)}　`;}catch(err){legend+=`[${escapeHTML(expr)}: ${escapeHTML(err.message)}] `}});
     const axisX=ymin<=0&&ymax>=0?sy(0):sy(ymin),axisY=xmin<=0&&xmax>=0?sx(0):sx(xmin);
-    return `<div class="diagram plot-diagram" style="width:${safeLength(width,'85mm')};max-width:100%"><svg xmlns="http://www.w3.org/2000/svg" width="${safeLength(width,'85mm')}" height="${safeLength(height,'58mm')}" viewBox="0 0 ${W} ${H}" role="img" aria-label="関数グラフ"><rect x="0" y="0" width="${W}" height="${H}" fill="white"/><g stroke="#d7dee7" stroke-width="1">${grid}</g><rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="none" stroke="#64748b"/><g stroke="#111827" stroke-width="1.8"><line x1="${pad.l}" y1="${axisX}" x2="${W-pad.r}" y2="${axisX}"/><line x1="${axisY}" y1="${pad.t}" x2="${axisY}" y2="${H-pad.b}"/></g><g fill="#475569" font-size="12" font-family="sans-serif">${labels}<text x="${W-pad.r-5}" y="${axisX-7}" text-anchor="end">x</text><text x="${axisY+7}" y="${pad.t+12}">y</text></g>${paths}</svg><div class="plot-caption">${legend}</div></div>`;
+    return `<div class="diagram plot-diagram" style="width:${safeLength(width,'85mm')};max-width:100%"><svg xmlns="http://www.w3.org/2000/svg" width="${safeLength(width,'85mm')}" height="${safeLength(height,'58mm')}" viewBox="0 0 ${W} ${H}" role="img" aria-label="関数グラフ"><rect x="0" y="0" width="${W}" height="${H}" fill="white"/><g stroke="#d7dee7" stroke-width="1">${grid}</g><rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="none" stroke="#64748b"/><g stroke="#111827" stroke-width="1.8"><line x1="${pad.l}" y1="${axisX}" x2="${W-pad.r}" y2="${axisX}"/><line x1="${axisY}" y1="${pad.t}" x2="${axisY}" y2="${H-pad.b}"/></g><g fill="#475569" font-size="12" font-family="sans-serif">${labels}<text x="${W-pad.r-5}" y="${axisX-7}" text-anchor="end">x</text><text x="${axisY+7}" y="${pad.t+12}">y</text></g><clipPath id="${clipId}"><rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}"/></clipPath><g clip-path="url(#${clipId})">${paths}</g></svg><div class="plot-caption">${legend}</div></div>`;
   }
 
   function graphSVG(kind = 'blank') {
@@ -1593,7 +1595,7 @@ $$
         nodes.push({kind:'math',display:true,object:mathObject('display-math',{tex})}); continue;
       }
       const cmd=parseCommandLine(trim);
-      if(cmd){
+      if(cmd && !['ans','answer','score','teacher','blank','box','ul','ruby'].includes(cmd.name)){
         if(cmd.error){nodes.push({kind:'error',message:cmd.error,line:i+1});i++;continue;}
         const expected={problem:2,subproblem:1,lines:1,figure:[4,5],triangle:1,graph:[0,1],plot:[5,6,7],numberline:2,columnbreak:0,pagebreak:0};
         const ex=expected[cmd.name];
