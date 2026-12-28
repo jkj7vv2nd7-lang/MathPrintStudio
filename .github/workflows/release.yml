@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest, ubuntu-latest]
+        os: [windows-latest, macos-15-intel, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -31,6 +31,8 @@ jobs:
             dist/*.deb
   release:
     needs: build
+    # Mac版などが失敗しても、成功したOSの分は登録する
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +43,7 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          ls assets/* >/dev/null
           if [ "$GITHUB_REF_TYPE" = tag ]; then TAG="$GITHUB_REF_NAME"; else TAG="v$(node -p "require('./package.json').version")"; fi
           gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --target "$GITHUB_SHA" --title "MathPrint Studio $TAG" --notes-file desktop/RELEASE_NOTES.md
           gh release upload "$TAG" assets/* --clobber
