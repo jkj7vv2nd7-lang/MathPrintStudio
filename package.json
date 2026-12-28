@@ -1,0 +1,84 @@
+{
+  "name": "mathprint-studio",
+  "productName": "MathPrint Studio",
+  "version": "1.3.2",
+  "description": "数学教材作成デスクトップアプリ",
+  "author": "jkj7vv2nd7-lang <jkj7vv2nd7-lang@users.noreply.github.com>",
+  "homepage": "https://github.com/jkj7vv2nd7-lang/MathPrintStudio",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
+  "main": "desktop/main.js",
+  "scripts": {
+    "prepare-app": "node desktop/prepare.js",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --publish never",
+    "release": "node desktop/release.js"
+  },
+  "build": {
+    "appId": "io.github.jkj7vv2nd7lang.mathprintstudio",
+    "files": [
+      "desktop/main.js",
+      "app/**/*",
+      "LICENSE"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "icon": "icon.png",
+    "artifactName": "MathPrintStudio-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    },
+    "portable": {
+      "artifactName": "MathPrintStudio-${version}-win-portable.${ext}"
+    },
+    "mac": {
+      "category": "public.app-category.education",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "linux": {
+      "category": "Education",
+      "target": [
+        "AppImage",
+        "deb"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@fontsource/biz-udpgothic": "6.0.0",
+    "@fontsource/biz-udpmincho": "6.0.0",
+    "@fontsource/klee-one": "6.0.0",
+    "docx": "9.7.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "katex": "0.18.4",
+    "mathlive": "0.110.0"
+  }
+}
